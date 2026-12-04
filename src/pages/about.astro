@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { about, inline, site, years } from "../lib/content";
 ---
-<Base page="about" title="About" description={about.shortBio}>
+<Base page="about" title="About" description={undefined}>
   <h1>About</h1>
   {site.photo && <div class="photo" data-field="site.photo"><img src={site.photo} alt={`Photo of ${site.name}`} width="400" height="400"></div>}
   {about.paragraphs.map((p) => <p data-field="about.paragraphs"><Fragment set:html={inline(p)} /></p>)}
@@ -21,29 +21,4 @@ import { about, inline, site, years } from "../lib/content";
   )}
   {about.contact && <><h2>Contact</h2><p data-field="about.contact"><Fragment set:html={inline(about.contact)} /></p></>}
   {about.facts.length > 0 && <dl data-field="about.facts">{about.facts.map((f) => <><dt>{f.label}</dt><dd><Fragment set:html={inline(f.value)} /></dd></>)}</dl>}
-  {about.shortBio && (
-    <section class="bio" aria-labelledby="bio-h">
-      <div class="sh"><h2 id="bio-h">Short bio</h2><button class="all copy" type="button" data-copy="bio-text" hidden>Copy</button></div>
-      <p id="bio-text" data-field="about.shortBio">{about.shortBio}</p>
-    </section>
-  )}
 </Base>
-
-<script>
-  // The Copy button appears only when the clipboard is available, and confirms in place.
-  document.addEventListener("astro:page-load", () => {
-  for (const b of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
-    if (!navigator.clipboard) continue;
-    b.hidden = false;
-    b.addEventListener("click", async () => {
-      const text = document.getElementById(b.dataset.copy!)?.textContent?.trim() ?? "";
-      try {
-        await navigator.clipboard.writeText(text);
-        b.innerHTML = `Copied <svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-        b.classList.add("done");
-        setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1600);
-      } catch {}
-    });
-  }
-  });
-</script>
